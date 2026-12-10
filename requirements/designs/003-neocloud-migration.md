@@ -20,6 +20,15 @@ Missing or interrupted provider readings have a retry action. When there is a la
 
 The pinned UIKit Lit bundle supplies Fleet’s window and Phosphor symbols. The web layout follows the approved process list and inspector arrangement, including the full-width phone stack, collapsible sidebar and independent light and dark appearance. The scoped provider implementation supplies the data shown in the approved layouts.
 
+## Installed app
+
+The iPad captures place the selected process beside its inspector. On iPhone the inspector occupies its own pane. The screenshots use a real reading from an isolated Linux provider.
+
+| Device | Light | Dark |
+| --- | --- | --- |
+| iPad | [Light window](images/processes-fleet-ipad-light.png) | [Dark window](images/processes-fleet-ipad-dark.png) |
+| iPhone | [Light window](images/processes-fleet-iphone-light.png) | [Dark window](images/processes-fleet-iphone-dark.png) |
+
 ## Related
 
 - [Product requirements](../index.md)
