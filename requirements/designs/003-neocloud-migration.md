@@ -10,7 +10,7 @@ This is the Processes comparison from the [approved OS 27 design packet](https:/
 
 ## Operator-scoped implementation
 
-The Processes pane lists readings from the provider’s configured scope. The inspector follows a stable boot, PID and start-time identity. Terminate and Force Terminate are available for a currently managed identity, and each action names the process and PID in a confirmation. The provider checks the identity and allowlist again before sending the selected signal. These are authenticated browser operations offered to the person using the app.
+The Processes pane lists readings from the provider’s configured scope. The inspector follows a stable boot, PID and start-time identity. Terminate and Force Terminate are available for a currently managed identity, and each action names the process and PID in a confirmation. The provider checks the identity and allowlist again before sending the selected signal. The app accepts confirmations sent by its same-origin browser client.
 
 This Machine reports the supplied facts. CPU ticks are cumulative, and the qualified provider supplies neither CPU utilization nor a conversion frequency. It supplies process names, state, resident memory, thread count and start ticks instead of detailed metadata such as a command line. Processor utilization, swap, disks and network rates show an unavailable state. [Qualified provider and evidence](https://github.com/flying-dice/neoc/blob/a264252bce240837f90d8659fe4fde220c70957c/spec/neocloud/a7-host/README.md)
 

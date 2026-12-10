@@ -4,7 +4,7 @@ const get = (id) => document.getElementById(id);
 const compact = matchMedia('(max-width: 699px)');
 const wide = matchMedia('(min-width: 900px)');
 const state = {
-  session: null, reading: null, failure: '', selected: null, result: '',
+  reading: null, failure: '', selected: null, result: '',
   section: 'processes', screen: 'list', sidebar: false, busy: false,
 };
 let timer, activeRead, pendingRead, confirmation, ending;
@@ -54,12 +54,11 @@ class RequestFailure extends Error {
   }
 }
 
-async function request(session, path, end = false) {
-  const headers = { Authorization: 'Bearer ' + session.code };
-  const options = { headers, signal: session.abort.signal, cache: 'no-store', redirect: 'error' };
+async function request(path, end = false) {
+  const options = { signal: AbortSignal.timeout(12000), cache: 'no-store', redirect: 'error' };
   if (end) {
     options.method = 'POST';
-    headers['Content-Type'] = 'application/json';
+    options.headers = { 'Content-Type': 'application/json', 'X-Processes-Request': '1' };
     options.body = JSON.stringify({ confirm: true });
   }
   const response = await fetch('./api/' + path, options);
@@ -72,34 +71,29 @@ function readingError(error) {
   return error instanceof RequestFailure ? error.message : 'Check the connection to this NeoCloud node and retry.';
 }
 
-function sessionFailure(error) {
-  return error.status === 401 || error.code === 'access-not-configured';
-}
-
 function schedule() {
   clearTimeout(timer);
   const delay = Number(get('refresh-interval').value);
-  if (state.session && !document.hidden && !ending && delay) timer = setTimeout(refresh, delay);
+  if (!document.hidden && !ending && delay) timer = setTimeout(refresh, delay);
 }
 
 function refresh() {
   clearTimeout(timer);
-  if (!state.session || document.hidden) return;
+  if (document.hidden) return;
   if (activeRead || ending) {
     pendingRead = true;
     return;
   }
-  activeRead = runReading(state.session);
+  activeRead = runReading();
 }
 
-async function runReading(session) {
+async function runReading() {
   state.busy = true;
   render();
   try {
-    const snapshot = await request(session, 'processes');
-    if (session !== state.session || document.hidden) return;
-    const machine = await request(session, 'machine');
-    if (session !== state.session) return;
+    const snapshot = await request('processes');
+    if (document.hidden) return;
+    const machine = await request('machine');
     if (!Array.isArray(snapshot?.processes) || !Number.isInteger(snapshot?.scope?.uid) ||
       typeof snapshot.scope.tree !== 'boolean' || typeof machine?.boot_id !== 'string' ||
       snapshot.boot_id !== machine.boot_id.slice(0, 8)) {
@@ -112,38 +106,18 @@ async function runReading(session) {
       if (current) state.selected = current;
     }
   } catch (error) {
-    if (session !== state.session) return;
-    if (sessionFailure(error)) {
-      lock(readingError(error));
-      return;
-    }
     state.failure = readingError(error);
   } finally {
     activeRead = null;
-    if (state.session) {
-      state.busy = false;
-      render();
-      if (pendingRead) {
-        pendingRead = false;
-        refresh();
-      } else {
-        schedule();
-      }
+    state.busy = false;
+    render();
+    if (pendingRead) {
+      pendingRead = false;
+      refresh();
+    } else {
+      schedule();
     }
   }
-}
-
-function lock(message = '') {
-  clearTimeout(timer);
-  state.session?.abort.abort();
-  pendingRead = false;
-  confirmation = null;
-  if (get('confirmation').open) get('confirmation').close('cancel');
-  Object.assign(state, { session: null, reading: null, failure: '', selected: null, result: '', busy: false, screen: 'list' });
-  get('access-code').value = '';
-  setText('unlock-error', message);
-  render();
-  get('access-code').focus();
 }
 
 function currentProcess() {
@@ -374,13 +348,11 @@ function renderMachine() {
 }
 
 function render() {
-  const { session, reading, section, screen, failure, busy } = state;
+  const { reading, section, screen, failure, busy } = state;
   const processes = section === 'processes';
   const scope = reading?.snapshot.scope;
   get('workspace').dataset.section = section;
   get('workspace').dataset.screen = screen;
-  get('unlock-form').hidden = !!session;
-  get('readings').hidden = !session;
   get('refresh').disabled = busy || !!ending;
   get('search-label').hidden = !processes || !reading;
   get('sort').hidden = !processes || !reading;
@@ -413,7 +385,7 @@ function render() {
 function confirmEnding(how) {
   if (endingReason()) return;
   const target = state.selected;
-  confirmation = { session: state.session, target, how };
+  confirmation = { target, how };
   const force = how === 'force-terminate';
   const action = force ? 'Force Terminate' : 'Terminate';
   setText('confirm-title', action + ' ' + displayName(target) + '?');
@@ -429,8 +401,8 @@ function confirmEnding(how) {
 }
 
 async function sendEnding(choice) {
-  const { session, target, how } = choice;
-  if (session !== state.session || target.id !== state.selected?.id) return;
+  const { target, how } = choice;
+  if (target.id !== state.selected?.id) return;
   const refusal = endingReason();
   if (refusal) {
     state.result = refusal;
@@ -442,42 +414,21 @@ async function sendEnding(choice) {
   state.result = '';
   render();
   try {
-    const answer = await request(session, 'processes/' + encodeURIComponent(target.id) + '/' + how, true);
-    if (state.session === session && state.selected?.id === target.id) {
+    const answer = await request('processes/' + encodeURIComponent(target.id) + '/' + how, true);
+    if (state.selected?.id === target.id) {
       state.result = how === 'terminate' ? 'Asked ' + displayName(target) + ' to quit. ' +
         (answer.ended ? 'It exited.' : 'It has not exited yet.') :
         (answer.ended ? 'Stopped ' + displayName(target) + '.' : 'Sent the force-stop signal to ' + displayName(target) + '. It has not exited yet.');
     }
   } catch (error) {
-    if (state.session === session && sessionFailure(error)) lock(readingError(error));
-    else if (state.session === session && state.selected?.id === target.id) state.result = readingError(error);
+    if (state.selected?.id === target.id) state.result = readingError(error);
   } finally {
     ending = null;
-    if (state.session) {
-      render();
-      refresh();
-    }
+    render();
+    refresh();
   }
 }
 
-const unlock = get('unlock-form');
-unlock.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const field = get('access-code');
-  const code = field.value.trim();
-  field.value = '';
-  if (!/^[a-f\d]{64}$/i.test(code)) {
-    setText('unlock-error', 'Enter the 64-character access code from your NeoCloud operator.');
-    field.focus();
-    return;
-  }
-  state.session = { code, abort: new AbortController() };
-  setText('unlock-error', '');
-  render();
-  get('inventory-title').focus();
-  refresh();
-});
-get('lock').addEventListener('click', () => lock());
 get('refresh').addEventListener('click', refresh);
 get('retry').addEventListener('click', refresh);
 get('refresh-interval').addEventListener('change', () => { render(); schedule(); });
@@ -513,4 +464,4 @@ compact.addEventListener('change', () => {
 });
 setSidebar(false, false);
 render();
-unlock.inert = false;
+refresh();

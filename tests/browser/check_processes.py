@@ -6,7 +6,7 @@ import re
 
 from playwright.sync_api import expect, sync_playwright
 
-from fixture import CODE, MACHINE, REPLACEMENT, WATCHER, WORKER, WRONG_CODE, ScopedHost, serve
+from fixture import MACHINE, REPLACEMENT, WATCHER, WORKER, ScopedHost, serve
 
 WIDE = {"width": 1100, "height": 780}
 COMPACT = {"width": 360, "height": 420}
@@ -16,23 +16,7 @@ def row(page, process):
     return page.get_by_test_id("process-row").and_(page.locator(f'[data-process-id="{process["id"]}"]'))
 
 
-def submit_code(page, code):
-    expect(page.get_by_test_id("unlock-form")).to_have_js_property("inert", False)
-    page.get_by_test_id("access-code").fill(code)
-    page.get_by_test_id("unlock-processes").tap()
-
-
-def authorized_read(page, host):
-    access = page.get_by_test_id("access-code")
-    expect(access).to_be_visible()
-    expect(page.get_by_test_id("process-row")).to_have_count(0)
-    assert page.request.get("./api/processes").status == 401
-    assert page.request.get("./api/machine").status == 401
-    with page.expect_response(lambda response: response.url.endswith("/api/processes") and response.status == 401):
-        submit_code(page, WRONG_CODE)
-    expect(access).to_be_visible()
-    expect(page.get_by_test_id("process-row")).to_have_count(0)
-    submit_code(page, CODE)
+def opens_directly(page, host):
     expect(row(page, WORKER)).to_be_visible()
     expect(row(page, WATCHER)).to_be_visible()
 
@@ -45,19 +29,16 @@ def authorized_read(page, host):
 
     # These web operations are human-session routes. No agent route is registered.
     for path in ("agents", "agent/processes"):
-        response = page.request.get(f"./api/{path}", headers={"Authorization": f"Bearer {CODE}"})
+        response = page.request.get(f"./api/{path}")
         assert response.status == 404, response.url
     page.reload(wait_until="networkidle")
-    expect(access).to_be_visible()
-    expect(page.get_by_test_id("process-row")).to_have_count(0)
+    expect(row(page, WORKER)).to_be_visible()
     assert not host.endings()
 
 
 def failure_and_retry(page, host):
-    host.set_available(False)
     status = page.get_by_test_id("reading-status")
     retry = page.get_by_test_id("retry")
-    submit_code(page, CODE)
     expect(status).to_contain_text("The host provider is not answering.")
     expect(page.get_by_test_id("process-row")).to_have_count(0)
     expect(retry).to_be_visible()
@@ -95,7 +76,6 @@ def tab_to(page, target):
 
 
 def keyboard_search(page, host):
-    submit_code(page, CODE)
     search = page.get_by_test_id("process-search")
     expect(row(page, WORKER)).to_be_visible()
     page.get_by_test_id("refresh-interval").select_option("0")
@@ -121,7 +101,6 @@ def keyboard_search(page, host):
 
 
 def compact_navigation(page, host):
-    submit_code(page, CODE)
     expect(row(page, WATCHER)).to_be_visible()
     expect(page.get_by_test_id("inspector")).to_be_hidden()
     row(page, WATCHER).tap()
@@ -155,7 +134,6 @@ def expected_ending(action):
 
 
 def confirmed_and_cancelled_endings(page, host):
-    submit_code(page, CODE)
     dialog = open_ending(page, "terminate")
     assert not host.endings()
     page.get_by_test_id("cancel-confirmation").tap()
@@ -185,8 +163,17 @@ def confirmed_and_cancelled_endings(page, host):
     assert WATCHER["id"] in host.rows
 
 
+def cross_origin_endings(page, host):
+    path = f'./api/processes/{WORKER["id"]}/terminate'
+    assert page.request.post(path, data={"confirm": True}).status == 403
+    assert page.request.post(path, data={"confirm": True}, headers={
+        "X-Processes-Request": "1",
+        "Sec-Fetch-Site": "cross-site",
+    }).status == 403
+    assert not host.endings()
+
+
 def reused_pid(page, host):
-    submit_code(page, CODE)
     open_ending(page, "force-terminate")
     assert not host.endings()
     host.reuse_pid()
@@ -211,7 +198,8 @@ def main():
             parser.error(f"the extracted public directory is missing {relative}")
 
     checks = (
-        (authorized_read, WIDE),
+        (opens_directly, WIDE),
+        (cross_origin_endings, WIDE),
         (failure_and_retry, WIDE),
         (keyboard_search, WIDE),
         (compact_navigation, COMPACT),
@@ -221,7 +209,7 @@ def main():
     for asset in args.public_dir.rglob("*"):
         if asset.is_file():
             data = asset.read_bytes()
-            assert not any(marker.encode() in data for marker in (CODE, WRONG_CODE, WORKER["id"])), asset
+            assert WORKER["id"].encode() not in data, asset
 
     failures = []
     with sync_playwright() as playwright:
@@ -229,6 +217,8 @@ def main():
         try:
             for check, viewport in checks:
                 host = ScopedHost()
+                if check is failure_and_retry:
+                    host.set_available(False)
                 with serve(args.public_dir, host) as mount:
                     context = browser.new_context(base_url=f"{mount}/", viewport=viewport, has_touch=True)
                     try:
@@ -251,6 +241,7 @@ def main():
                         page.goto("./")
                         check(page, host)
                         assert not errors, errors
+                        expect(page.locator("input[type=password]")).to_have_count(0)
                         print(f"{args.browser}: {check.__name__} passed", flush=True)
                     except Exception as failure:
                         failures.append(f"{check.__name__}: {failure}")

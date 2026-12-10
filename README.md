@@ -12,13 +12,12 @@ Set these deployment secrets using the NeoCloud control API or its CLI, then loa
 
 | Secret | Value |
 | --- | --- |
-| `ADMIN_TOKEN_SHA256` | SHA-256 of the ASCII application access code, which is a 64-character hexadecimal string generated from 32 random bytes. |
 | `PROVIDER_URL` | The configured `http://127.0.0.1:<port>` address. |
-| `PROVIDER_TOKEN` | The provider’s separate 64-character hexadecimal bearer. |
+| `PROVIDER_TOKEN` | The provider’s 64-character hexadecimal bearer. |
 
-Approve the manifest grants for `neocloud:http`, `neocloud:env`, `@neoc/http`, `@neoc/hash`, `@neoc/hex`, `@neoc/hmac` and the app registration URI `kv://apps/registry`. The HTTP grant permits outbound HTTP. The app constrains its upstream requests to the operator’s loopback URL, disables redirects and uses fixed provider routes.
+Approve the manifest grants for `neocloud:http`, `neocloud:env`, `@neoc/http` and the app registration URI `kv://apps/registry`. The HTTP grant permits outbound HTTP. The app constrains its upstream requests to the operator’s loopback URL, disables redirects and uses fixed provider routes.
 
-Open the app under its trailing-slash mount URL over HTTPS or loopback. Enter the application access code. The code is held in this page’s memory until you lock the app or reload. Use an origin appropriate for the other apps you trust. The provider credential stays with the deployment. If a reading fails, use Retry. When a previous reading exists, the app keeps it visible and suspends ending controls until it can refresh.
+Open the app under its trailing-slash mount URL over HTTPS or loopback. The provider credential stays with the deployment. If a reading fails, use Retry. When a previous reading exists, the app keeps it visible and suspends ending controls until it can refresh.
 
 ## Verification and releases
 
@@ -33,6 +32,6 @@ python3 scripts/package_release.py v0.1.0-fleet.1 dist
 python3 scripts/package_sealed.py v0.1.0-fleet.1 dist --neoc /path/to/neoc
 ```
 
-The sealed Linux archive uses the published neoc CLI for runtime 0.4.0-alpha.2. Install it on a scratch NeoCloud node with the declared permissions before catalog registration. The public `GET /apps/processes/api/health` checks app loading. Process and machine readings and ending requests require the application access code.
+The sealed Linux archive uses the published neoc CLI for runtime 0.4.0-alpha.2. Install it on a scratch NeoCloud node with the declared permissions before catalog registration. The public `GET /apps/processes/api/health` checks app loading.
 
 [Requirements](requirements/index.md) · [Approved OS 27 design and implementation scope](requirements/designs/003-neocloud-migration.md)

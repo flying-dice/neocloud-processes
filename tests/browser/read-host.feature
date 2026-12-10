@@ -3,18 +3,13 @@ Feature: See the selected host's readings
   so I can understand the load without exposing host capabilities to agents.
   Requirements: stories 001, 011, 013, 015 and 017 in requirements/index.md.
 
-  Scenario: Host readings require the application access code
-    Given I have not unlocked Processes
-    When I submit an incorrect application access code
-    Then no process or machine measurement is shown
-    When I submit the valid application access code
-    Then the scoped process list is shown
+  Scenario: Open Processes
+    Given the operator's process provider is available
+    When I open Processes
+    Then the scoped process list is shown directly
     And This Machine shows the provider's host facts
-    When I reload the page
-    Then the app again requires the access code
-
   Scenario: A first reading can be retried and a later failure preserves the last good reading
-    Given the provider is unavailable when I unlock Processes
+    Given the provider is unavailable when I open Processes
     Then I see a reading error and retry action
     When the provider returns and I retry
     Then the process list is shown

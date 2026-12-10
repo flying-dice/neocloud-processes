@@ -28,3 +28,8 @@ Feature: End only the process I chose
     Given the provider reported an observe-only process
     When I inspect that process
     Then I can see its details but cannot request either ending
+
+  Scenario: Refuse cross-origin browser endings
+    Given I have opened Processes
+    When a different browser origin attempts to end a process
+    Then the request is refused before it reaches the provider
