@@ -8,31 +8,29 @@ type: design
 
 This is the Processes comparison from the [approved OS 27 design packet](https://github.com/flying-dice/neocloud-apps/blob/bfb6c0c06ed44d9dfe0c6b226ed6769508f802b2/design/2026-12-03-migration-review/README.md). [Product owner approval](https://flying-dice.atlassian.net/browse/NEOC-580)
 
-## Process and machine reading states
+## Operator-scoped implementation
 
-The Processes and This Machine views show an explicit missing-provider state and retry. There are no synthetic readings, exposed agent operations or termination controls while measurements are unavailable.
+The Processes pane lists readings from the provider’s configured scope. The inspector follows a stable boot, PID and start-time identity. Terminate and Force Terminate are available for a currently managed identity, and each action names the process and PID in a confirmation. The provider checks the identity and allowlist again before sending the selected signal. These are authenticated browser operations offered to the person using the app.
 
-GET /api/processes and GET /api/machine return 503 with process-provider-unavailable.
+This Machine reports the supplied facts. CPU ticks are cumulative, and the qualified provider supplies neither CPU utilization nor a conversion frequency. It supplies process names, state, resident memory, thread count and start ticks instead of detailed metadata such as a command line. Processor utilization, swap, disks and network rates show an unavailable state. [Qualified provider and evidence](https://github.com/flying-dice/neoc/blob/a264252bce240837f90d8659fe4fde220c70957c/spec/neocloud/a7-host/README.md)
 
-## Host dependency
+Missing or interrupted provider readings have a retry action. When there is a last usable reading, it remains on screen with a warning and ending is disabled until the next good reading. With valid app access, a missing provider returns HTTP 503 and the code `process-provider-unavailable`.
 
-The local NeoCloud node at port 8080 reported no native modules in GET /api/platform and no configured adapters in GET /api/adapters. NeoCloud restricts host capabilities to operator-installed and granted native modules. The current Luau adapter port is for telemetry. [NeoCloud runtime and native modules](https://github.com/flying-dice/neoc/blob/ff2d67937474ae9700c2d4281f2576a8644ac9a5/crates/neocloud/README.md#native-modules)
+## Fleet web implementation
 
-**Missing functionality.** Process and machine readings, process selection and identity, replacing or retaining a live reading, and both confirmed termination operations.
+The pinned UIKit Lit bundle supplies Fleet’s window and Phosphor symbols. The web layout follows the approved process list and inspector arrangement, including the full-width phone stack, collapsible sidebar and independent light and dark appearance. The scoped provider implementation supplies the data shown in the approved layouts.
 
-**Provider requirements.** An operator-installed and granted provider for per-node machine and process snapshots. It must retain a process identity beyond its PID and distinguish an ordinary termination request from force termination. Restrict process controls to the selected host and approved local identity. Expose no agent or arbitrary execution API.
+## Installed app
 
-The approved pictures show an operational host. Compare that state at matched iPhone and iPad viewports after the provider is available. The current browser state has separate recovery behavior.
+The iPad captures place the selected process beside its inspector. On iPhone the inspector occupies its own pane. The screenshots use a real reading from an isolated Linux provider.
 
-## Framework7 implementation
-
-Use Framework7 9.4.0 in its iOS theme. [Segmented](https://framework7.io/docs/segmented) switches between Processes and This Machine, and [Buttons](https://framework7.io/docs/button) and [Cards](https://framework7.io/docs/cards) present recovery.
-
-## Verification
-
-A scratch NeoCloud deployment and browser verified the missing-provider status and retry for Processes and This Machine. The test used iPhone and iPad viewport dimensions and checked the API returns 503 rather than a fabricated reading.
+| Device | Light | Dark |
+| --- | --- | --- |
+| iPad | [Light window](images/processes-fleet-ipad-light.png) | [Dark window](images/processes-fleet-ipad-dark.png) |
+| iPhone | [Light window](images/processes-fleet-iphone-light.png) | [Dark window](images/processes-fleet-iphone-dark.png) |
 
 ## Related
 
 - [Product requirements](../index.md)
-- [Applicable story](../stories/013-keep-working-when-a-reading-fails.md)
+- [Inspect an operator-scoped NeoCloud node](../stories/017-inspect-a-scoped-neocloud-node.md)
+- [Keep working when a reading fails](../stories/013-keep-working-when-a-reading-fails.md)

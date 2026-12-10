@@ -17,6 +17,8 @@ A single-user, local tool for the VOS desktop shell, in the spirit of Activity M
 
 Grounded in a research brief of how the app behaves today, supplied for this work. The vault describes the intended product; where it differs from today's behaviour that is not a defect, and the questionable current limits are open questions below. No user research was done and none is claimed. Agents are given no access to processes ([decision](decisions/001-no-agent-access-to-processes.md)); there is therefore no API proposal.
 
+The Fleet web revision uses an operator-configured Linux provider and a page access code. Its available measurements, reading scope and additional safeguards are defined in [story 017](stories/017-inspect-a-scoped-neocloud-node.md) and the [approved NeoCloud design](designs/003-neocloud-migration.md).
+
 ## Stories
 
 - [See what is running](stories/001-see-whats-running.md)
@@ -35,6 +37,8 @@ Grounded in a research brief of how the app behaves today, supplied for this wor
 - [Use a narrow window](stories/014-use-a-narrow-window.md)
 - [Agents do not see or end processes](stories/015-agents-cannot-end-programs.md)
 - [Remember my view settings](stories/016-remember-my-view-settings.md)
+
+- [Inspect an operator-scoped NeoCloud node](stories/017-inspect-a-scoped-neocloud-node.md)
 
 ## Designs
 
