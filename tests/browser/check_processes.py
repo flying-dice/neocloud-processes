@@ -46,6 +46,9 @@ def authorized_read(page, host):
     for path in ("agents", "agent/processes"):
         response = page.request.get(f"./api/{path}", headers={"Authorization": f"Bearer {CODE}"})
         assert response.status == 404, response.url
+    page.reload(wait_until="networkidle")
+    expect(access).to_be_visible()
+    expect(page.get_by_test_id("process-row")).to_have_count(0)
     assert not host.endings()
 
 
@@ -54,17 +57,25 @@ def failure_and_retry(page, host):
     status = page.get_by_test_id("reading-status")
     retry = page.get_by_test_id("retry")
     submit_code(page, CODE)
-    expect(status).to_contain_text(re.compile("could not be measured", re.I))
+    expect(status).to_contain_text("The host provider is not answering.")
     expect(page.get_by_test_id("process-row")).to_have_count(0)
     expect(retry).to_be_visible()
     host.set_available(True)
     retry.tap()
     expect(row(page, WORKER)).to_be_visible()
+    page.get_by_test_id("refresh-interval").select_option("0")
+    row(page, WORKER).tap()
+    inspector = page.get_by_test_id("inspector")
+    expect(inspector).to_contain_text(WORKER["id"])
+    expect(page.get_by_test_id("terminate")).to_be_enabled()
 
     host.set_available(False)
     page.get_by_test_id("refresh").tap()
     expect(status).to_contain_text(re.compile("showing the last reading", re.I))
     expect(row(page, WORKER)).to_be_visible()
+    expect(inspector).to_contain_text(WORKER["id"])
+    expect(page.get_by_test_id("terminate")).to_be_disabled()
+    expect(page.get_by_test_id("force-terminate")).to_be_disabled()
     host.reuse_pid()
     host.set_available(True)
     page.get_by_test_id("refresh").tap()
@@ -184,8 +195,9 @@ def reused_pid(page, host):
     )
     assert host.endings() == [expected_ending("force-terminate")]
     assert REPLACEMENT["id"] in host.rows
-    page.get_by_test_id("refresh").tap()
     expect(row(page, REPLACEMENT)).to_be_visible()
+    expect(page.get_by_test_id("inspector")).to_contain_text(WORKER["id"])
+    expect(page.get_by_test_id("force-terminate")).to_be_disabled()
 
 
 def main():
@@ -219,6 +231,7 @@ def main():
                 with serve(args.public_dir, host) as mount:
                     context = browser.new_context(base_url=f"{mount}/", viewport=viewport, has_touch=True)
                     try:
+                        context.set_default_timeout(10000)
                         page = context.new_page()
                         errors = []
                         page.on("pageerror", lambda error: errors.append(str(error)))

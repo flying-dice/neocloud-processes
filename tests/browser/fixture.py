@@ -128,7 +128,7 @@ class ScopedHost:
                 return 503, {
                     "status": "unavailable",
                     "code": "process-provider-unavailable",
-                    "error": "Could not reach the host provider.",
+                    "error": "The host provider is not answering.",
                 }
             if (method, path) == ("GET", "/api/machine"):
                 return 200, MACHINE
