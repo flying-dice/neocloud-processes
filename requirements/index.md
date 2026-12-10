@@ -15,7 +15,7 @@ Let a person see at a glance what is using the machine, find the program respons
 
 A single-user, local tool for the VOS desktop shell, in the spirit of Activity Monitor or Task Manager. There are no accounts and nothing is stored. The window has two views: **Processes** (a searchable, sortable list with an inspector and the two ways to end a program) and **This Machine** (usage tiles and the detail of processor, load average, memory, swap, disks, network and machine facts).
 
-Grounded in a research brief of how the app behaves today, supplied for this work. The vault describes the intended product; where it differs from today's behaviour that is not a defect, and the questionable current limits are open questions below. No user research was done and none is claimed. Agents are given no access to processes ([decision](decisions/001-no-agent-access-to-processes.md)); there is therefore no API proposal.
+Grounded in a research brief of how the app behaves today, supplied for this work. The vault describes the intended product; where it differs from today's behaviour that is not a defect, and the questionable current limits are open questions below. No user research was done and none is claimed. Processes registers no tools for agents ([decision](decisions/001-no-agent-access-to-processes.md)).
 
 The Fleet web revision uses an operator-configured Linux provider. Its available measurements, reading scope and additional safeguards are defined in [story 017](stories/017-inspect-a-scoped-neocloud-node.md) and the [approved NeoCloud design](designs/003-neocloud-migration.md).
 
@@ -68,12 +68,12 @@ The Fleet web revision uses an operator-configured Linux provider. Its available
 - **Safety.** Ending a program is confirmed every time. Only the program the person chose can be ended, even if its PID is reused. Terminate is never turned into Force Terminate.
 - **Load.** Readings never overlap. A window that is put away is not read. The refresh interval defaults to 2 seconds.
 - **Failure.** A failed reading keeps the last good reading on screen and says so.
-- **Privacy.** Nothing is persisted; selections do not survive a backend restart. Command lines are shown to the person who can already see them on this machine and are not offered to agents.
+- **Privacy.** Nothing is persisted; selections do not survive a backend restart. Command lines are shown to the person who can already see them on this machine and are outside the current Fleet readings.
 - **Readability.** Text meets 4.5:1 on its surface and graphics 3:1, in light and dark.
 
 ## Out of Scope
 
-- Agent access of any kind to processes.
+- Agent-specific process tools and integrations.
 - Multi-select, kill by name or pattern, and renice or priority changes.
 - History, graphs and alerts; per-disk and per-interface detail (disks and network are totals).
 - Remembering view settings between windows.
