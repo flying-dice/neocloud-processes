@@ -17,6 +17,7 @@ def row(page, process):
 
 
 def submit_code(page, code):
+    expect(page.get_by_test_id("unlock-form")).to_have_js_property("inert", False)
     page.get_by_test_id("access-code").fill(code)
     page.get_by_test_id("unlock-processes").tap()
 
