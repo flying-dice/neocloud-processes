@@ -6,11 +6,11 @@ status: "VERIFIED"
 
 # Inspect an operator-scoped NeoCloud node
 
-As a person with a Processes access code, I want to inspect the readings available on my NeoCloud node and explicitly confirm any permitted process ending, so that I can work within the operator's host scope.
+As a person with access to Processes, I want to inspect the readings available on my NeoCloud node and explicitly confirm any permitted process ending, so that I can work within the operator's host scope.
 
 ## Acceptance criteria
 
-- Without a valid page access code, the app returns no process or machine readings and accepts no ending. Reloading the page requires entering the code again.
+- Processes opens the scoped readings directly from its app URL. An unavailable provider shows why readings are unavailable. The app rejects process endings from cross-origin browser requests and only accepts the app's explicit JSON confirmation.
 - Processes identifies the reading scope and uses the provider's stable identity for selection. A replacement with the same PID is a different process and cannot inherit a pending ending.
 - Rows show the supplied name, PID, account UID, resident memory and CPU ticks. CPU sorting uses the reported cumulative ticks and lower PID as a tie-break. The qualified provider supplies neither the tick frequency nor CPU utilization, so the browser labels the measurement as ticks and does not show a percentage.
 - The inspector shows the reported state, UID, resident memory, thread count and identity, and links to parent and children within the returned scope. A parent outside the reading is unavailable. Command line, executable, virtual memory and running time require additional provider fields.

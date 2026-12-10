@@ -29,7 +29,7 @@ def serve(public_dir, api):
             if path.startswith(f"{MOUNT}/api/"):
                 size = int(self.headers.get("Content-Length", "0"))
                 data = json.loads(self.rfile.read(size)) if size else None
-                status, result = api.reply(self.command, path.removeprefix(MOUNT), data, self.headers.get("Authorization"))
+                status, result = api.reply(self.command, path.removeprefix(MOUNT), data, self.headers)
                 body = json.dumps(result).encode("utf-8") if result is not None else b""
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
@@ -55,8 +55,6 @@ def serve(public_dir, api):
 
 
 
-CODE = "aB1c" * 16
-WRONG_CODE = "b2" * 32
 BOOT = "decafbad"
 UID = 1000
 SIGNALS = {"terminate": "SIGTERM", "force-terminate": "SIGKILL"}
@@ -116,14 +114,14 @@ class ScopedHost:
         with self.lock:
             return [request for request in self.requests if request[0] == "POST"]
 
-    def reply(self, method, path, data, authorization):
-        authorized = authorization == f"Bearer {CODE}"
+    def reply(self, method, path, data, headers):
         with self.lock:
-            self.requests.append((method, path, data, authorized))
+            if method == "POST" and (headers.get("X-Processes-Request") != "1"
+                                     or headers.get("Sec-Fetch-Site") not in (None, "same-origin")):
+                return 403, {"error": "Submit process actions from the Processes app.", "code": "wrong-origin"}
+            self.requests.append((method, path, data, headers.get("X-Processes-Request") == "1"))
             if (method, path) == ("GET", "/api/health"):
                 return 200, {"status": "ok"}
-            if not authorized:
-                return 401, {"error": "Enter the application access code.", "code": "unauthorized"}
             if not self.available:
                 return 503, {
                     "status": "unavailable",

@@ -42,15 +42,7 @@
               <ui-image-view image="sidebar" aria-hidden="true"></ui-image-view>
             </button>
           </header>
-          <form id="unlock-form" class="group" inert data-testid="unlock-form" aria-labelledby="unlock-title">
-            <h2 id="unlock-title">Processes is locked</h2>
-            <p>Enter the Processes access code from your NeoCloud operator.</p>
-            <label for="access-code">Processes access code</label>
-            <input id="access-code" data-testid="access-code" type="password" autocomplete="off" required>
-            <button id="unlock-button" type="submit" class="primary" data-testid="unlock-processes">Unlock Processes</button>
-            <p id="unlock-error" class="error" role="alert" data-testid="unlock-error"></p>
-          </form>
-          <div id="readings" hidden>
+          <div id="readings">
             <label class="search" id="search-label">
               <ui-image-view image="magnifying-glass" aria-hidden="true"></ui-image-view>
               <input id="search" data-testid="process-search" type="search" placeholder="Find a process" aria-label="Search processes">
@@ -61,7 +53,6 @@
                 <option value="cpu">CPU</option><option value="memory">Memory</option><option value="pid">PID</option><option value="name">Name</option>
               </select>
               <button id="refresh" type="button" class="round" aria-label="Refresh" title="Refresh" data-testid="refresh"><ui-image-view image="arrow-clockwise" aria-hidden="true"></ui-image-view></button>
-              <button id="lock" type="button" class="round" aria-label="Lock Processes" title="Lock Processes" data-testid="lock-processes"><ui-image-view image="lock" aria-hidden="true"></ui-image-view></button>
             </div>
             <div id="reading-notice" class="notice group" hidden>
               <p id="reading-status" role="status" data-testid="reading-status"></p>
