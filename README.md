@@ -17,7 +17,7 @@ Set these deployment secrets using the NeoCloud control API or its CLI, then loa
 
 Approve the manifest grants for `neocloud:http`, `neocloud:env`, `@neoc/http` and the app registration URI `kv://apps/registry`. The HTTP grant permits outbound HTTP. The app constrains its upstream requests to the operator’s loopback URL, disables redirects and uses fixed provider routes.
 
-Open the app under its trailing-slash mount URL over HTTPS or loopback. The provider credential stays with the deployment. If a reading fails, use Retry. When a previous reading exists, the app keeps it visible and suspends ending controls until it can refresh.
+Open the app under its trailing-slash mount URL over HTTPS or loopback. The provider credential stays with the deployment. Any client that can reach the app HTTP routes can use the operations the provider allows. Processes registers no dedicated agent tools. If a reading fails, use Retry. When a previous reading exists, the app keeps it visible and suspends ending controls until it can refresh.
 
 ## Verification and releases
 

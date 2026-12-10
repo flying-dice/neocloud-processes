@@ -16,7 +16,7 @@ As a person with access to Processes, I want to inspect the readings available o
 - The inspector shows the reported state, UID, resident memory, thread count and identity, and links to parent and children within the returned scope. A parent outside the reading is unavailable. Command line, executable, virtual memory and running time require additional provider fields.
 - This Machine shows logical processors, load averages, memory, uptime, kernel, architecture and the boot identifier when supplied. Processor utilization, swap, disks and network rates are explicitly unavailable with the qualified provider.
 - An ending is enabled only while a current reading identifies the process as operator-managed. Cancel issues no request. Each confirmation names the selected process and PID, sends the exact identity and the chosen operation, and refreshes the list after completion. The provider remains authoritative about permission, identity and delivery.
-- Missing readings offer retry. A failed refresh preserves the last good reading and suspends endings until a successful refresh. The page has no agent operations.
+- Missing readings offer retry. A failed refresh preserves the last good reading and suspends endings until a successful refresh. Processes registers no dedicated agent operations. Its app HTTP routes apply the same provider scope to any client that can reach them.
 
 ## Verification
 
