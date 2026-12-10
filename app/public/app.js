@@ -213,6 +213,7 @@ function processRow(row) {
     const cpu = node('span', undefined, 'row-cpu');
     const ram = node('span', undefined, 'row-memory');
     button.type = 'button';
+    button.tabIndex = 0;
     button.dataset.testid = 'process-row';
     button.dataset.processId = row.id;
     copy.append(name, meta);
