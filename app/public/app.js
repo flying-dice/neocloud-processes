@@ -311,7 +311,7 @@ function renderInspector() {
   get('process-state').classList.toggle('running', current?.state === 'R');
   const reason = endingReason();
   for (const action of ['terminate', 'force-terminate']) get(action).disabled = !!reason;
-  setText('ending-reason', reason || 'Terminate asks the process to quit. Force Terminate stops it immediately without saving.');
+  setText('ending-reason', reason || 'Terminate asks the process to quit. It may save its work or ignore the request. Force Terminate stops it immediately without saving.');
   setText('ending-result', state.result);
   get('ending-result').hidden = !state.result;
   const parent = current && processes.find((candidate) => candidate.pid === row.ppid && candidate.start_ticks <= row.start_ticks);

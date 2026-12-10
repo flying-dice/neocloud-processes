@@ -1,7 +1,7 @@
 ---
 type: story
 importance: "Must have"
-status: "DRAFT"
+status: "VERIFIED"
 ---
 
 # Inspect an operator-scoped NeoCloud node
@@ -17,6 +17,10 @@ As a person with a Processes access code, I want to inspect the readings availab
 - This Machine shows logical processors, load averages, memory, uptime, kernel, architecture and the boot identifier when supplied. Processor utilization, swap, disks and network rates are explicitly unavailable with the qualified provider.
 - An ending is enabled only while a current reading identifies the process as operator-managed. Cancel issues no request. Each confirmation names the selected process and PID, sends the exact identity and the chosen operation, and refreshes the list after completion. The provider remains authoritative about permission, identity and delivery.
 - Missing readings offer retry. A failed refresh preserves the last good reading and suspends endings until a successful refresh. The page has no agent operations.
+
+## Verification
+
+Verified against an installed release on a scratch NeoCloud node with the qualified Linux provider. Six browser acceptance cases passed in each of Chromium and WebKit. Independent review captured the installed interface on iPad and iPhone in light and dark.
 
 ## Related
 
