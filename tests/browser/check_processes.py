@@ -192,8 +192,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", choices=("chromium", "webkit"), required=True)
     parser.add_argument("--public-dir", type=Path, required=True)
+    parser.add_argument("--executable", type=Path, help="Use a locally installed browser executable.")
     args = parser.parse_args()
-    for relative in ("index.html", "app.js", "app.css", "uikit.js"):
+    for relative in ("index.html", "app.js", "app.css", "uikit.css", "uikit.js"):
         if not (args.public_dir / relative).is_file():
             parser.error(f"the extracted public directory is missing {relative}")
 
@@ -213,7 +214,7 @@ def main():
 
     failures = []
     with sync_playwright() as playwright:
-        browser = getattr(playwright, args.browser).launch()
+        browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
         try:
             for check, viewport in checks:
                 host = ScopedHost()

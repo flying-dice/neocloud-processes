@@ -6,24 +6,26 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:,">
   <title>Processes</title>
+  <link rel="stylesheet" id="uikit-styles">
   <link rel="stylesheet" id="app-styles">
   <script>
     if (/^\/apps\/[^/]+$/.test(location.pathname)) {
       history.replaceState(null, '', location.pathname + '/' + location.search + location.hash);
     }
+    document.getElementById('uikit-styles').href = './uikit.css';
     document.querySelector('#app-styles').href = './app.css';
   </script>
 </head>
 <body>
   <ui-window draws-system-chrome="false" tint-color="var(--accent)">
-    <div id="workspace" class="workspace" data-screen="list" data-section="processes" data-testid="workspace">
-      <aside id="sidebar" class="sidebar" aria-label="Processes sidebar" data-testid="sidebar">
+    <main id="workspace" class="ui-workspace" data-section="processes" data-testid="workspace">
+      <aside id="sidebar" class="sidebar ui-workspace-primary ui-workspace-pane" aria-label="Processes sidebar" data-testid="sidebar">
         <header><strong><ui-image-view image="pulse" aria-hidden="true"></ui-image-view> Processes</strong>
-          <button id="sidebar-close" class="plain" type="button" aria-label="Close sidebar" data-testid="sidebar-close">×</button>
+          <button id="sidebar-close" class="ui-toolbar-icon ui-toolbar-icon--glass ui-workspace-primary-back ui-workspace-compact-toggle" type="button" aria-label="Close sidebar" data-testid="sidebar-close"><ui-image-view image="caret-left" aria-hidden="true"></ui-image-view></button>
         </header>
         <nav aria-label="Sections">
-          <button type="button" data-view="processes" data-testid="nav-processes" aria-current="page"><ui-image-view image="list-bullets" aria-hidden="true"></ui-image-view> Processes</button>
-          <button type="button" data-view="machine" data-testid="nav-machine"><ui-image-view image="cpu" aria-hidden="true"></ui-image-view> This Machine</button>
+          <button type="button" class="ui-list-row ui-list-row--sidebar" data-view="processes" data-testid="nav-processes" aria-current="page"><ui-image-view image="list-bullets" aria-hidden="true"></ui-image-view> Processes</button>
+          <button type="button" class="ui-list-row ui-list-row--sidebar" data-view="machine" data-testid="nav-machine"><ui-image-view image="cpu" aria-hidden="true"></ui-image-view> This Machine</button>
         </nav>
         <footer><p id="scope"></p><label for="refresh-interval">Refresh interval</label>
           <select id="refresh-interval" data-testid="refresh-interval">
@@ -34,64 +36,63 @@
           </select>
         </footer>
       </aside>
-      <main class="columns">
-        <section class="inventory" aria-labelledby="inventory-title" data-testid="inventory">
-          <header class="titlebar">
-            <h1 id="inventory-title" tabindex="-1">Processes</h1>
-            <button id="sidebar-toggle" type="button" class="round" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false" data-testid="sidebar-toggle">
-              <ui-image-view image="sidebar" aria-hidden="true"></ui-image-view>
-            </button>
-          </header>
-          <div id="readings">
-            <label class="search" id="search-label">
-              <ui-image-view image="magnifying-glass" aria-hidden="true"></ui-image-view>
-              <input id="search" data-testid="process-search" type="search" placeholder="Find a process" aria-label="Search processes">
-            </label>
-            <div class="toolbar">
-              <div><p id="caption" data-testid="reading-caption"></p><p id="reading-scope" data-testid="reading-scope"></p><p id="refresh-caption"></p></div>
-              <select id="sort" aria-label="Sort" data-testid="process-sort">
-                <option value="cpu">CPU</option><option value="memory">Memory</option><option value="pid">PID</option><option value="name">Name</option>
-              </select>
-              <button id="refresh" type="button" class="round" aria-label="Refresh" title="Refresh" data-testid="refresh"><ui-image-view image="arrow-clockwise" aria-hidden="true"></ui-image-view></button>
-            </div>
-            <div id="reading-notice" class="notice group" hidden>
-              <p id="reading-status" role="status" data-testid="reading-status"></p>
-              <button id="retry" type="button" class="primary" data-testid="retry">Retry</button>
-            </div>
-            <div id="process-panel" data-testid="process-panel" hidden>
-              <div class="column-labels" aria-hidden="true"><span>Name</span><span>CPU ticks</span><span>Memory</span></div>
-              <ul id="process-list" class="group rows" data-testid="process-list"></ul>
-              <p id="empty" class="group" data-testid="empty-processes" hidden></p>
-            </div>
-            <div id="machine-panel" data-testid="machine-panel" hidden></div>
+      <section class="inventory ui-workspace-list ui-workspace-pane" aria-labelledby="inventory-title" data-testid="inventory">
+        <header class="titlebar">
+          <h1 id="inventory-title" tabindex="-1">Processes</h1>
+          <button id="sidebar-toggle" type="button" class="ui-toolbar-icon ui-toolbar-icon--glass ui-workspace-toggle" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false" data-testid="sidebar-toggle">
+            <ui-image-view image="sidebar" aria-hidden="true"></ui-image-view>
+          </button>
+        </header>
+        <div id="readings">
+          <label class="search" id="search-label">
+            <ui-image-view image="magnifying-glass" aria-hidden="true"></ui-image-view>
+            <input id="search" data-testid="process-search" type="search" placeholder="Find a process" aria-label="Search processes">
+          </label>
+          <div class="toolbar">
+            <div><p id="caption" data-testid="reading-caption"></p><p id="reading-scope" data-testid="reading-scope"></p><p id="refresh-caption"></p></div>
+            <select id="sort" aria-label="Sort" data-testid="process-sort">
+              <option value="cpu">CPU</option><option value="memory">Memory</option><option value="pid">PID</option><option value="name">Name</option>
+            </select>
+            <button id="refresh" type="button" class="ui-toolbar-icon ui-toolbar-icon--glass" aria-label="Refresh" title="Refresh" data-testid="refresh"><ui-image-view image="arrow-clockwise" aria-hidden="true"></ui-image-view></button>
           </div>
-        </section>
-        <section class="inspector" aria-labelledby="inspector-title" data-testid="inspector">
-          <button id="back" type="button" class="plain back" data-testid="back-to-processes"><ui-image-view image="caret-left" aria-hidden="true"></ui-image-view> Back to Processes</button>
-          <header class="titlebar"><h2 id="inspector-title" tabindex="-1">Process</h2></header>
-          <div id="inspector-empty" class="group"><strong>No Process Selected</strong><p>Pick a process to see its details and end it.</p></div>
-          <div id="process-detail" hidden>
-            <div class="detail-heading">
-              <span class="glyph"><ui-image-view image="stack" aria-hidden="true"></ui-image-view></span>
-              <div><h3 id="process-name" data-testid="process-name"></h3><p id="process-meta" class="muted"></p></div>
-              <span class="pill" id="process-state"></span>
-            </div>
-            <div class="actions">
-              <button id="terminate" type="button" class="danger" data-testid="terminate" aria-describedby="ending-reason">Terminate</button>
-              <button id="force-terminate" type="button" class="danger" data-testid="force-terminate" aria-describedby="ending-reason">Force Terminate</button>
-            </div>
-            <p id="ending-reason" class="muted" data-testid="ending-reason"></p>
-            <p id="ending-result" class="notice group" role="status" data-testid="ending-result" hidden></p>
-            <div id="process-facts" data-testid="process-facts"></div>
+          <div id="reading-notice" class="notice group" hidden>
+            <p id="reading-status" role="status" data-testid="reading-status"></p>
+            <button id="retry" type="button" class="primary" data-testid="retry">Retry</button>
           </div>
-        </section>
-      </main>
-    </div>
-    <dialog id="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-copy" data-testid="confirmation">
+          <div id="process-panel" data-testid="process-panel" hidden>
+            <div class="column-labels" aria-hidden="true"><span>Name</span><span>CPU ticks</span><span>Memory</span></div>
+            <ul id="process-list" class="ui-list ui-list--grouped rows" data-testid="process-list"></ul>
+            <p id="empty" class="group" data-testid="empty-processes" hidden></p>
+          </div>
+          <div id="machine-panel" data-testid="machine-panel" hidden></div>
+        </div>
+      </section>
+      <section class="inspector ui-workspace-detail ui-workspace-pane" aria-labelledby="inspector-title" data-testid="inspector">
+        <button id="back" type="button" class="plain ui-workspace-detail-back" data-testid="back-to-processes"><ui-image-view image="caret-left" aria-hidden="true"></ui-image-view> Back to Processes</button>
+        <header class="titlebar"><h2 id="inspector-title" tabindex="-1">Process</h2></header>
+        <div id="inspector-empty" class="group"><strong>No Process Selected</strong><p>Pick a process to see its details and end it.</p></div>
+        <div id="process-detail" hidden>
+          <div class="detail-heading">
+            <span class="glyph"><ui-image-view image="stack" aria-hidden="true"></ui-image-view></span>
+            <div><h3 id="process-name" data-testid="process-name"></h3><p id="process-meta" class="muted"></p></div>
+            <span class="pill" id="process-state"></span>
+          </div>
+          <div class="actions">
+            <button id="terminate" type="button" class="danger" data-testid="terminate" aria-describedby="ending-reason">Terminate</button>
+            <button id="force-terminate" type="button" class="danger" data-testid="force-terminate" aria-describedby="ending-reason">Force Terminate</button>
+          </div>
+          <p id="ending-reason" class="muted" data-testid="ending-reason"></p>
+          <p id="ending-result" class="notice group" role="status" data-testid="ending-result" hidden></p>
+          <div id="process-facts" data-testid="process-facts"></div>
+        </div>
+      </section>
+      <div id="scrim" class="ui-workspace-scrim" aria-hidden="true" data-testid="sidebar-scrim"></div>
+    </main>
+    <dialog class="ui-sheet" id="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-copy" data-testid="confirmation">
       <form method="dialog">
         <h2 id="confirm-title"></h2>
         <p id="confirm-copy"></p>
-        <footer>
+        <footer class="ui-sheet-actions">
           <button id="confirm-cancel" type="submit" class="plain" value="cancel" autofocus data-testid="cancel-confirmation">Cancel</button>
           <button id="confirm-action" type="submit" class="plain" value="confirm" data-testid="confirm-action"></button>
         </footer>

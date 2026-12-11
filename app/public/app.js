@@ -1,7 +1,7 @@
 import './uikit.js';
 
 const get = (id) => document.getElementById(id);
-const compact = matchMedia('(max-width: 699px)');
+const compact = matchMedia('(width < 700px)');
 const wide = matchMedia('(min-width: 900px)');
 const state = {
   reading: null, failure: '', selected: null, result: '',
@@ -134,10 +134,11 @@ function showSection(section) {
 
 function setSidebar(open, moveFocus = true) {
   state.sidebar = open && !wide.matches;
-  get('workspace').dataset.sidebar = state.sidebar ? 'open' : 'closed';
+  get('workspace').classList.toggle('show-primary', state.sidebar);
   get('sidebar-toggle').setAttribute('aria-expanded', String(state.sidebar));
   get('sidebar').inert = !wide.matches && !state.sidebar;
-  document.querySelector('.columns').inert = state.sidebar;
+  get('inventory-title').closest('section').inert = state.sidebar;
+  get('inspector-title').closest('section').inert = state.sidebar;
   if (moveFocus) get(state.sidebar ? 'sidebar-close' : 'sidebar-toggle').focus();
 }
 
@@ -189,6 +190,7 @@ function processRow(row) {
     button.type = 'button';
     button.tabIndex = 0;
     button.dataset.testid = 'process-row';
+    button.classList.add('ui-list-row');
     button.dataset.processId = row.id;
     copy.append(name, meta);
     button.append(glyph('stack'), copy, cpu, ram);
@@ -352,7 +354,8 @@ function render() {
   const processes = section === 'processes';
   const scope = reading?.snapshot.scope;
   get('workspace').dataset.section = section;
-  get('workspace').dataset.screen = screen;
+  get('workspace').classList.toggle('show-detail', processes && screen === 'detail');
+  get('workspace').classList.toggle('ui-workspace--no-detail', !processes);
   get('refresh').disabled = busy || !!ending;
   get('search-label').hidden = !processes || !reading;
   get('sort').hidden = !processes || !reading;
@@ -456,9 +459,10 @@ document.addEventListener('visibilitychange', () => {
   else refresh();
 });
 window.addEventListener('online', refresh);
+get('scrim').addEventListener('click', () => setSidebar(false));
 wide.addEventListener('change', () => setSidebar(false, false));
 compact.addEventListener('change', () => {
-  if (compact.matches && get('workspace').dataset.screen === 'list' && get('process-detail').contains(document.activeElement)) {
+  if (compact.matches && state.screen === 'list' && get('process-detail').contains(document.activeElement)) {
     get('inventory-title').focus();
   }
 });
