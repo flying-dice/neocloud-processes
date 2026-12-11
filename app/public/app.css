@@ -75,7 +75,7 @@ dialog h2 { font-size: 1.12rem; letter-spacing: 0; }
 .rows button {
   grid-template-columns: 28px minmax(0, 1fr) minmax(57px, auto) minmax(61px, auto);
   padding: 9px 10px;
-  min-height: 53px;
+  min-height: 57px;
 }
 .rows li:first-child button { border-start-start-radius: 13px; border-start-end-radius: 13px; }
 .rows li:last-child button { border-end-start-radius: 13px; border-end-end-radius: 13px; }
@@ -83,7 +83,7 @@ dialog h2 { font-size: 1.12rem; letter-spacing: 0; }
 .rows button[aria-current="true"] .row-cpu { color: var(--accent); }
 .rows button:focus-visible { position: relative; z-index: 1; outline-offset: -2px; }
 .glyph { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: var(--accent); background: var(--tint); }
-.row-copy { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; font-size: .91rem; }
+.row-copy { display: grid; gap: 1px; min-width: 0; font-size: .91rem; }
 .row-copy small, .row-memory { font-size: .75rem; }
 .row-cpu { font-weight: 650; font-size: .88rem; }
 .detail-heading { align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; }

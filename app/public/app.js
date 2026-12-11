@@ -183,8 +183,8 @@ function processRow(row) {
     const item = node('li');
     const button = node('button');
     const copy = node('span', undefined, 'row-copy');
-    const name = node('strong');
-    const meta = node('small');
+    const name = node('strong', undefined, 'ui-list-title');
+    const meta = node('small', undefined, 'ui-list-caption');
     const cpu = node('span', undefined, 'row-cpu');
     const ram = node('span', undefined, 'row-memory');
     button.type = 'button';

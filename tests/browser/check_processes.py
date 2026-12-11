@@ -6,10 +6,11 @@ import re
 
 from playwright.sync_api import expect, sync_playwright
 
-from fixture import MACHINE, REPLACEMENT, WATCHER, WORKER, ScopedHost, serve
+from fixture import MACHINE, REPLACEMENT, WATCHER, WORKER, ScopedHost, process, serve
 
 WIDE = {"width": 1100, "height": 780}
 COMPACT = {"width": 360, "height": 420}
+LONG_PROCESS = process(328, 6402, "postgres: reporting service with a long worker name", managed=False, cpu=12)
 
 
 def row(page, process):
@@ -119,6 +120,27 @@ def compact_navigation(page, host):
     assert not host.endings()
 
 
+def compact_row_density_and_back(page, host):
+    long_row = row(page, LONG_PROCESS)
+    expect(long_row).to_be_visible()
+    expect(long_row).to_have_accessible_name(re.compile(re.escape(LONG_PROCESS["name"])))
+    standard_height = row(page, WORKER).bounding_box()["height"]
+    assert 56 <= standard_height <= 60, standard_height
+    long_height = long_row.bounding_box()["height"]
+    assert abs(long_height - standard_height) <= 1, (long_height, standard_height)
+
+    long_row.tap()
+    expect(page.get_by_test_id("process-name")).to_have_text(LONG_PROCESS["name"])
+    back = page.get_by_test_id("back-to-processes")
+    expect(back).to_have_accessible_name("Back to Processes")
+    expect(back).to_have_text("Processes")
+    back_bounds = back.bounding_box()
+    assert min(back_bounds["width"], back_bounds["height"]) >= 44, back_bounds
+    back.press("Enter")
+    expect(long_row).to_be_focused()
+    assert not host.endings()
+
+
 def open_ending(page, action):
     page.get_by_test_id("refresh-interval").select_option("0")
     row(page, WORKER).tap()
@@ -204,6 +226,7 @@ def main():
         (failure_and_retry, WIDE),
         (keyboard_search, WIDE),
         (compact_navigation, COMPACT),
+        (compact_row_density_and_back, COMPACT),
         (confirmed_and_cancelled_endings, WIDE),
         (reused_pid, WIDE),
     )
@@ -220,6 +243,8 @@ def main():
                 host = ScopedHost()
                 if check is failure_and_retry:
                     host.set_available(False)
+                if check is compact_row_density_and_back:
+                    host.rows[LONG_PROCESS["id"]] = LONG_PROCESS.copy()
                 with serve(args.public_dir, host) as mount:
                     context = browser.new_context(base_url=f"{mount}/", viewport=viewport, has_touch=True)
                     try:
