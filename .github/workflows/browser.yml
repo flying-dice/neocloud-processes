@@ -75,51 +75,13 @@ jobs:
         run: |
           "$RUNNER_TEMP/processes-browser/bin/python" -B tests/browser/check_processes.py --browser "${{ matrix.browser }}" \
             --public-dir "$RUNNER_TEMP/processes-release/public"
-      - name: Render native Processes evidence
-        if: matrix.browser == 'webkit'
-        shell: bash
-        run: |
-          prototype="requirements/prototype/Processes.swift"
-          renderer="$RUNNER_TEMP/processes-prototype"
-          evidence="$RUNNER_TEMP/processes-native-evidence"
-          width=900
-          height=616
-          scale=2
-          viewport="${width}x${height}"
-          pixels="$((width * scale))x$((height * scale))"
-          mkdir -p "$evidence"
-          xcrun swiftc -parse-as-library -swift-version 5 -O "$prototype" -o "$renderer"
-          {
-            printf 'Run: %s/%s/actions/runs/%s/attempts/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-            printf 'Checkout: %s\nWorkflow: %s\nRunner: %s %s\n' "$(git rev-parse HEAD)" "$GITHUB_WORKFLOW_REF" "$RUNNER_OS" "$RUNNER_ARCH"
-            printf 'Prototype: %s\nViewport: %s points at scale %s\nExpected PNG size: %s pixels\n' "$prototype" "$viewport" "$scale" "$pixels"
-            shasum -a 256 "$prototype" "$RUNNER_TEMP/processes-release/processes-0.0.0-ci-linux_x64.app.ntar"
-            sw_vers
-            xcodebuild -version
-            xcrun swiftc --version
-          } > "$evidence/provenance.txt"
-          for appearance in light dark; do
-            for state in selected terminate-confirmation; do
-              keys="select:812"
-              if [[ "$state" == "terminate-confirmation" ]]; then
-                keys="$keys,confirm:terminate"
-              fi
-              image="$evidence/$appearance-$state.png"
-              "$renderer" --render "$image" --size "$viewport" --appearance "$appearance" --keys "$keys"
-              rendered=$(sips -g format -g pixelWidth -g pixelHeight "$image" |
-                awk '/format:/ { format = $2 } /pixelWidth:/ { width = $2 } /pixelHeight:/ { height = $2 } END { print format " " width "x" height }')
-              if [[ "$rendered" != "png $pixels" ]]; then
-                printf '%s: expected png %s, got %s\n' "$image" "$pixels" "$rendered" >&2
-                exit 1
-              fi
-              printf '\n%s: %s, --appearance %s --keys %s\n' "${image##*/}" "$rendered" "$appearance" "$keys" >> "$evidence/provenance.txt"
-              (cd "$evidence" && shasum -a 256 "${image##*/}") >> "$evidence/provenance.txt"
-            done
-          done
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: matrix.browser == 'webkit'
-        with:
-          name: processes-native-900x616-2x-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/processes-native-evidence/
-          if-no-files-found: error
-          retention-days: 7
+
+  native-proof:
+    uses: flying-dice/neocloud-apps/.github/workflows/native-workspace-proof.yml@b2550aa162dd5ff9808798646a0b1c8bde6ba16e
+    with:
+      prototype: requirements/prototype/Processes.swift
+      artifact-prefix: processes
+      first-case: selected
+      first-keys: 'select:812'
+      second-case: terminate-confirmation
+      second-keys: 'select:812,confirm:terminate'
