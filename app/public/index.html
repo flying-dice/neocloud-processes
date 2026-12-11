@@ -20,7 +20,7 @@
   <ui-window draws-system-chrome="false" tint-color="var(--accent)">
     <main id="workspace" class="ui-workspace" data-section="processes" data-testid="workspace">
       <aside id="sidebar" class="sidebar ui-workspace-primary ui-workspace-pane" aria-label="Processes sidebar" data-testid="sidebar">
-        <header><strong><ui-image-view image="pulse" aria-hidden="true"></ui-image-view> Processes</strong>
+        <header><strong id="sidebar-title" role="heading" aria-level="2" tabindex="-1" data-testid="sidebar-title"><ui-image-view image="pulse" aria-hidden="true"></ui-image-view> Processes</strong>
           <button id="sidebar-close" class="ui-toolbar-icon ui-toolbar-icon--glass ui-workspace-primary-back ui-workspace-compact-toggle" type="button" aria-label="Close sidebar" data-testid="sidebar-close"><ui-image-view image="caret-left" aria-hidden="true"></ui-image-view></button>
         </header>
         <nav aria-label="Sections">

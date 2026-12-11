@@ -1,4 +1,4 @@
-import './uikit.js';
+import { observeWorkspaceBreakpointFocus } from './uikit.js';
 
 const get = (id) => document.getElementById(id);
 const compact = matchMedia('(width < 700px)');
@@ -139,7 +139,10 @@ function setSidebar(open, moveFocus = true) {
   get('sidebar').inert = !wide.matches && !state.sidebar;
   get('inventory-title').closest('section').inert = state.sidebar;
   get('inspector-title').closest('section').inert = state.sidebar;
-  if (moveFocus) get(state.sidebar ? 'sidebar-close' : 'sidebar-toggle').focus();
+  if (moveFocus) {
+    if (state.sidebar) get('sidebar-close').focus();
+    else get(compact.matches && state.screen === 'detail' ? 'inspector-title' : 'sidebar-toggle').focus();
+  }
 }
 
 function selectProcess(row) {
@@ -460,11 +463,19 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', refresh);
 get('scrim').addEventListener('click', () => setSidebar(false));
-wide.addEventListener('change', () => setSidebar(false, false));
-compact.addEventListener('change', () => {
-  if (compact.matches && state.screen === 'list' && get('process-detail').contains(document.activeElement)) {
-    get('inventory-title').focus();
-  }
+observeWorkspaceBreakpointFocus(get('workspace'), {
+  breakpoints: [wide, compact],
+  onChange(breakpoint) {
+    if (breakpoint === wide) setSidebar(false, false);
+  },
+  fallback(previousFocus) {
+    const compactDetail = compact.matches && state.screen === 'detail';
+    if (previousFocus === get('sidebar-toggle') || get('sidebar').contains(previousFocus)) {
+      if (wide.matches) return get('sidebar-title');
+      if (!compactDetail) return get('sidebar-toggle');
+    }
+    return get(compactDetail || previousFocus === get('back') ? 'inspector-title' : 'inventory-title');
+  },
 });
 setSidebar(false, false);
 render();
