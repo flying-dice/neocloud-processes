@@ -3,6 +3,11 @@
 Chromium and WebKit exercise keyboard and touch input against the public files
 from the sealed Processes release. An in-memory API fixture mirrors the qualified
 scoped provider's read and ending responses. Its PIDs exist only in fixture records.
+One case serves the approved design's processes from a fixture provider that reads the
+whole machine with CPU percentages, users, virtual memory, running time, executable,
+command line and machine-wide swap, disk and network figures (`ScopedHost(design=True)`),
+so the states blocked on the platform (NEOC-614) are built and checked before the live
+provider offers them. The qualified provider reports none of these fields.
 The NeoCloud host acceptance independently verifies the deployed provider.
 
 Pass the extracted public directory from the Linux Processes release. To create an

@@ -6,7 +6,7 @@ import re
 
 from playwright.sync_api import expect, sync_playwright
 
-from fixture import MACHINE, REPLACEMENT, WATCHER, WORKER, ScopedHost, process, serve
+from fixture import DESIGN_PROCESSES, MACHINE, REPLACEMENT, WATCHER, WORKER, ScopedHost, process, serve
 
 WIDE = {"width": 1100, "height": 780}
 COMPACT = {"width": 360, "height": 420}
@@ -17,14 +17,39 @@ def row(page, process):
     return page.get_by_test_id("process-row").and_(page.locator(f'[data-process-id="{process["id"]}"]'))
 
 
+def choose_from_menu(page, control, choice):
+    """Open a Kit pull-down menu (sort or refresh interval) and choose one of its items."""
+    page.get_by_test_id(control).tap()
+    menu = page.locator("ui-menu")
+    menu.get_by_role("button", name=choice, exact=True).tap()
+    expect(menu).to_have_count(0)
+
+
+def stop_refreshing(page):
+    choose_from_menu(page, "refresh-interval", "Never")
+    expect(page.get_by_test_id("refresh-interval")).to_contain_text("Refreshing is off")
+
+
 def opens_directly(page, host):
     expect(row(page, WORKER)).to_be_visible()
     expect(row(page, WATCHER)).to_be_visible()
+    # The qualified provider reports cumulative ticks and its scope, not utilization or process metadata (NEOC-614).
+    expect(page.get_by_test_id("process-panel")).to_contain_text("CPU ticks")
+    expect(page.get_by_test_id("process-list")).not_to_contain_text("%")
+    expect(page.get_by_test_id("reading-scope")).to_have_text("UID 1000 · Provider process tree")
+    row(page, WORKER).tap()
+    facts = page.get_by_test_id("process-facts")
+    expect(facts).to_contain_text("CPU ticks")
+    expect(facts).to_contain_text("UID 1000")
+    for absent in ("Virtual Memory", "Running Time", "Executable", "Command"):
+        expect(facts).not_to_contain_text(absent)
 
     page.get_by_test_id("nav-machine").tap()
     machine = page.get_by_test_id("machine-panel")
     expect(machine).to_be_visible()
     expect(machine).to_contain_text(MACHINE["kernel"])
+    expect(page.get_by_test_id("machine-swap")).to_contain_text("This machine did not report any")
+    expect(page.get_by_test_id("machine-processor")).to_contain_text("Utilization unavailable")
     page.get_by_test_id("nav-processes").tap()
     expect(row(page, WORKER)).to_be_visible()
 
@@ -46,7 +71,7 @@ def failure_and_retry(page, host):
     host.set_available(True)
     retry.tap()
     expect(row(page, WORKER)).to_be_visible()
-    page.get_by_test_id("refresh-interval").select_option("0")
+    stop_refreshing(page)
     row(page, WORKER).tap()
     inspector = page.get_by_test_id("inspector")
     expect(inspector).to_contain_text(WORKER["id"])
@@ -64,7 +89,7 @@ def failure_and_retry(page, host):
     page.get_by_test_id("refresh").tap()
     expect(row(page, REPLACEMENT)).to_be_visible()
     expect(row(page, WORKER)).to_have_count(0)
-    expect(status).not_to_contain_text(re.compile("showing the last reading", re.I))
+    expect(status).to_be_hidden()
     assert not host.endings()
 
 
@@ -79,7 +104,7 @@ def tab_to(page, target):
 def keyboard_search(page, host):
     search = page.get_by_test_id("process-search")
     expect(row(page, WORKER)).to_be_visible()
-    page.get_by_test_id("refresh-interval").select_option("0")
+    stop_refreshing(page)
     tab_to(page, search)
     page.keyboard.type("WATCH")
     expect(row(page, WATCHER)).to_be_visible()
@@ -142,7 +167,7 @@ def compact_row_density_and_back(page, host):
 
 
 def open_ending(page, action):
-    page.get_by_test_id("refresh-interval").select_option("0")
+    stop_refreshing(page)
     row(page, WORKER).tap()
     page.get_by_test_id(action).tap()
     dialog = page.get_by_test_id("confirmation")
@@ -185,6 +210,45 @@ def confirmed_and_cancelled_endings(page, host):
     assert WATCHER["id"] in host.rows
 
 
+def card_fixture(page, host):
+    """Provider-blocked states (NEOC-614) built against the fixture provider that serves the approved card's data."""
+    indexer, workspace = DESIGN_PROCESSES[0], DESIGN_PROCESSES[3]
+    rows = page.get_by_test_id("process-row")
+    expect(rows).to_have_count(7)
+    expect(rows.first).to_contain_text("Indexer")
+    expect(rows.first).to_contain_text("PID 18442 · sam")
+    expect(rows.first).to_contain_text("68.2%")
+    expect(rows.first).to_contain_text("1.2 GB")
+    expect(page.get_by_test_id("reading-caption")).to_contain_text("7 processes")
+    expect(page.get_by_test_id("reading-scope")).to_have_count(0)
+    choose_from_menu(page, "process-sort", "Memory")
+    expect(page.get_by_test_id("process-sort")).to_contain_text("Memory")
+    expect(rows.first).to_contain_text("Indexer")
+    expect(rows.nth(1)).to_contain_text("Window Service")
+    choose_from_menu(page, "process-sort", "Name")
+    expect(rows.first).to_contain_text("Indexer")
+    expect(rows.nth(1)).to_contain_text("Log Service")
+    choose_from_menu(page, "process-sort", "CPU")
+    row(page, indexer).tap()
+    facts = page.get_by_test_id("process-facts")
+    for text in ("68.2% of one core", "1.2 GB", "3.1 GB", "1h 24m", "sam", "Workspace · 1748", "/opt/atlas/indexer --watch"):
+        expect(facts).to_contain_text(text)
+    expect(facts).not_to_contain_text("Threads")
+    expect(page.get_by_test_id("process-state")).to_have_text("Running")
+    expect(page.get_by_test_id("terminate")).to_be_enabled()
+    expect(page.get_by_test_id("ending-reason")).to_have_count(0)
+    page.get_by_test_id("related-process").tap()
+    expect(page.get_by_test_id("process-name")).to_have_text("Workspace")
+    expect(row(page, workspace)).to_have_attribute("aria-current", "true")
+    expect(page.get_by_test_id("ending-reason")).to_contain_text("operator allowed")
+    page.get_by_test_id("nav-machine").tap()
+    expect(page.get_by_test_id("machine-processor")).to_contain_text("23.4%")
+    expect(page.get_by_test_id("machine-swap")).to_contain_text("1.4 GB")
+    expect(page.get_by_test_id("machine-disks")).to_contain_text("412 GB")
+    expect(page.get_by_test_id("machine-panel")).to_contain_text("179.7 KB/s")
+    assert not host.endings()
+
+
 def cross_origin_endings(page, host):
     path = f'./api/processes/{WORKER["id"]}/terminate'
     assert page.request.post(path, data={"confirm": True}).status == 403
@@ -216,12 +280,16 @@ def main():
     parser.add_argument("--public-dir", type=Path, required=True)
     parser.add_argument("--executable", type=Path, help="Use a locally installed browser executable.")
     args = parser.parse_args()
-    for relative in ("index.html", "app.js", "app.css", "uikit.css", "uikit.js"):
+    for relative in ("index.html", "notices.txt"):
         if not (args.public_dir / relative).is_file():
             parser.error(f"the extracted public directory is missing {relative}")
+    for pattern in ("assets/*.js", "assets/*.css"):
+        if len(list(args.public_dir.glob(pattern))) != 1:
+            parser.error(f"the extracted public directory needs one {pattern}")
 
     checks = (
         (opens_directly, WIDE),
+        (card_fixture, WIDE),
         (cross_origin_endings, WIDE),
         (failure_and_retry, WIDE),
         (keyboard_search, WIDE),
@@ -240,7 +308,7 @@ def main():
         browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
         try:
             for check, viewport in checks:
-                host = ScopedHost()
+                host = ScopedHost(design=check is card_fixture)
                 if check is failure_and_retry:
                     host.set_available(False)
                 if check is compact_row_density_and_back:

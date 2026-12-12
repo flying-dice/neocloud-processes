@@ -92,12 +92,43 @@ MACHINE = {
 }
 
 
-class ScopedHost:
-    """An in-memory contract fixture. PIDs only identify records in this dictionary."""
+def measured(pid, start, name, *, user, cpu, rss_mb, symbol, ppid=1, managed=False, **fields):
+    """A process from a provider that also measures utilization and reads detailed metadata (NEOC-614)."""
+    return {
+        "id": f"{BOOT}-{pid}-{start}", "pid": pid, "ppid": ppid, "name": name, "state": "R" if cpu >= 1 else "S",
+        "start_ticks": start, "cpu_ticks": round(cpu * 1000), "rss_kb": round(rss_mb * 1024), "managed": managed,
+        "label": None, "user": user, "cpu_percent": cpu, "symbol": symbol, **fields,
+    }
 
-    def __init__(self):
+
+# The approved Processes card: seven processes of a machine-wide reading, Indexer the busiest, a child of Workspace.
+DESIGN_PROCESSES = (
+    measured(18442, 91000, "Indexer", user="sam", cpu=68.2, rss_mb=1.2 * 1024, symbol="square.stack.3d.up", ppid=1748,
+             managed=True, state="R", vsz_kb=round(3.1 * 1024 ** 2), elapsed_s=5040, exe="/opt/atlas/indexer",
+             cmdline="/opt/atlas/indexer --watch"),
+    measured(939, 1200, "Window Service", user="system", cpu=21.4, rss_mb=632, symbol="macwindow"),
+    measured(20416, 93000, "Web Content", user="sam", cpu=14.8, rss_mb=406, symbol="globe"),
+    measured(1748, 9000, "Workspace", user="sam", cpu=8.5, rss_mb=312, symbol="square.grid.2x2"),
+    measured(20703, 93100, "Sync Worker", user="sam", cpu=4.1, rss_mb=148, symbol="arrow.triangle.2.circlepath"),
+    measured(122, 400, "Log Service", user="system", cpu=1.7, rss_mb=54, symbol="text.alignleft"),
+    measured(12401, 52000, "Shell", user="sam", cpu=0.2, rss_mb=17, symbol="terminal"),
+)
+DESIGN_MACHINE = dict(
+    MACHINE, cpu_percent=23.4, swap_total_kb=4 * 1024 ** 2, swap_used_kb=1.4 * 1024 ** 2,
+    disk_total_kb=994 * 1024 ** 2, disk_used_kb=412 * 1024 ** 2, rx_bytes_s=184_000, tx_bytes_s=52_000,
+)
+
+
+class ScopedHost:
+    """An in-memory contract fixture. PIDs only identify records in this dictionary.
+
+    With `design=True` it is a provider that reads the whole machine with utilization and process metadata, serving the
+    approved card's processes, so the states blocked on the platform (NEOC-614) are built against it."""
+
+    def __init__(self, *, design=False):
         self.lock = Lock()
-        self.rows = {row["id"]: row.copy() for row in (WORKER, WATCHER)}
+        self.design = design
+        self.rows = {row["id"]: row.copy() for row in (DESIGN_PROCESSES if design else (WORKER, WATCHER))}
         self.available = True
         self.requests = []
 
@@ -129,10 +160,11 @@ class ScopedHost:
                     "error": "The host provider is not answering.",
                 }
             if (method, path) == ("GET", "/api/machine"):
-                return 200, MACHINE
+                return 200, DESIGN_MACHINE if self.design else MACHINE
             if (method, path) == ("GET", "/api/processes"):
                 rows = sorted(self.rows.values(), key=lambda row: (-row["cpu_ticks"], row["pid"]))
-                return 200, {"scope": {"uid": UID, "tree": True}, "boot_id": BOOT, "processes": rows}
+                scope = {"all": True} if self.design else {"uid": UID, "tree": True}
+                return 200, {"scope": scope, "boot_id": BOOT, "processes": rows}
             match = re.fullmatch(r"/api/processes/([0-9a-f]+-\d+-\d+)/(terminate|force-terminate)", path)
             if method != "POST" or not match:
                 return 404, {"error": "Not found."}

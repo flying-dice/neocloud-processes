@@ -18,7 +18,7 @@ Missing or interrupted provider readings have a retry action. When there is a la
 
 ## Fleet web implementation
 
-The pinned UIKit Lit bundle supplies Fleet’s window and Phosphor symbols. The web layout follows the approved process list and inspector arrangement, including the full-width phone stack, collapsible sidebar and independent light and dark appearance. The scoped provider implementation supplies the data shown in the approved layouts.
+The window is built as a Svelte app on the shared Fleet UI Kit and follows the approved card: the purple accent, tinted process tiles, the CPU and memory columns, the Sort and Refresh glass controls, the state pill, Terminate and Force Terminate capsules under the header, and the Usage, Process Identity and Command groups. Following the [portfolio decisions of 12 December 2026](https://github.com/flying-dice/neocloud-apps/blob/main/design/2026-12-12-portfolio-decisions.md), CPU percentages, user names, virtual memory, running time, executable, command line, a machine-wide reading and processor utilization, swap, disk and network figures are built against a fixture provider that reports those optional fields. The qualified provider reports none of them, so the release keeps CPU ticks, the account UID, the scope note and the unavailable machine readings. The live wiring is tracked in [NEOC-614](https://flying-dice.atlassian.net/browse/NEOC-614).
 
 ## Installed app
 
