@@ -1,6 +1,5 @@
 <script>
   import { UIMenu, UIMenuAction } from '../node_modules/uikit-lit/dist/foundation/menu.js';
-  import IconTile from './IconTile.svelte';
   import { app, chooseInterval, intervalLabel, intervals, scope, setSidebar, showSection } from './processes.svelte.js';
   import { scopeLabel } from './process.js';
 
@@ -20,10 +19,10 @@
       type="button" aria-label="Close sidebar" data-testid="sidebar-close" onclick={() => setSidebar(false)}>
       <ui-image-view image="chevron.backward" point-size="17" symbol-weight="semibold" aria-hidden="true"></ui-image-view>
     </button>
-    <IconTile symbol="waveform" />
+    <ui-icon-tile image="waveform"></ui-icon-tile>
     <h2 id="sidebar-title" class="ui-title-bar-title ui-title-bar-title--inline" tabindex="-1" data-testid="sidebar-title">Processes</h2>
   </header>
-  <nav class="ui-workspace-scroll sections" aria-label="Sections">
+  <nav class="ui-workspace-scroll ui-sidebar-content" aria-label="Sections">
     <ul class="ui-list ui-list--spaced">
       {#each sections as [key, label, symbol] (key)}
         <li>

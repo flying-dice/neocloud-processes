@@ -1,6 +1,5 @@
 <script>
   import { UIMenu, UIMenuAction } from '../node_modules/uikit-lit/dist/foundation/menu.js';
-  import IconTile from './IconTile.svelte';
   import Machine from './Machine.svelte';
   import { app, currentProcess, intervalLabel, processes, refresh, scope, selectProcess, setSidebar } from './processes.svelte.js';
   import { count, cpuHeading, cpuValue, displayName, look, matches, memory, ordered, sorts, subtitle } from './process.js';
@@ -49,28 +48,30 @@
       </ui-content-unavailable-view>
     </div>
   {:else}
-    {#if app.section === 'processes'}
-      <ui-search-text-field class="search" appearance="grouped" placeholder="Find a process" accessibility-label="Search processes"
-        clear-button-mode="whileEditing" maxlength="200" text={app.query} data-testid="process-search"
-        oneditingChanged={event => { app.query = event.detail.text; }}></ui-search-text-field>
-    {/if}
-    <div class="reading-bar">
-      <p class="ui-list-footnote ui-list-secondary" data-testid="reading-caption">
-        {app.section === 'processes' ? caption : intervalLabel()}{#if app.failure}{' · Showing the last reading'}{/if}
-      </p>
+    <div class="ui-list-header">
       {#if app.section === 'processes'}
-        <ui-button configuration="bordered" corner-style="capsule" button-size="medium" image-padding="6" title={sorts.find(([key]) => key === app.sort)[1]}
-          image="line.3.horizontal.decrease" symbol-point-size="15" base-foreground-color="var(--ui-tint)"
-          base-background-color="var(--ui-toolbar-glass-fill)" content-insets="11,16" shows-menu-as-primary-action
-          menu={sortMenu(app.sort)} accessibility-label={'Sort by ' + sorts.find(([key]) => key === app.sort)[1]}
-          data-testid="process-sort"></ui-button>
+        <ui-search-text-field appearance="grouped" placeholder="Find a process" accessibility-label="Search processes"
+          clear-button-mode="whileEditing" maxlength="200" text={app.query} data-testid="process-search"
+          oneditingChanged={event => { app.query = event.detail.text; }}></ui-search-text-field>
       {/if}
-      <button id="refresh" class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="Refresh" disabled={app.busy || app.ending}
-        data-testid="refresh" onclick={() => refresh()}>
-        <ui-image-view image="arrow.clockwise" point-size="19" aria-hidden="true"></ui-image-view>
-      </button>
+      <div class="reading-bar">
+        <p class="ui-list-footnote ui-list-secondary" data-testid="reading-caption">
+          {app.section === 'processes' ? caption : intervalLabel()}{#if app.failure}{' · Showing the last reading'}{/if}
+        </p>
+        {#if app.section === 'processes'}
+          <ui-button configuration="bordered" corner-style="capsule" button-size="medium" image-padding="6" title={sorts.find(([key]) => key === app.sort)[1]}
+            image="line.3.horizontal.decrease" symbol-point-size="15" base-foreground-color="var(--ui-tint)"
+            base-background-color="var(--ui-toolbar-glass-fill)" content-insets="11,16" shows-menu-as-primary-action
+            menu={sortMenu(app.sort)} accessibility-label={'Sort by ' + sorts.find(([key]) => key === app.sort)[1]}
+            data-testid="process-sort"></ui-button>
+        {/if}
+        <button id="refresh" class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="Refresh" disabled={app.busy || app.ending}
+          data-testid="refresh" onclick={() => refresh()}>
+          <ui-image-view image="arrow.clockwise" point-size="19" aria-hidden="true"></ui-image-view>
+        </button>
+      </div>
     </div>
-    <div class="ui-workspace-scroll readings">
+    <div class="ui-workspace-scroll ui-list-stack">
       {#if app.failure}
         <p class="ui-section-footer ui-section-footer--error" role="status" data-testid="reading-status">
           This machine could not be measured. Showing the last reading. {app.failure}
@@ -81,18 +82,18 @@
         <div data-testid="process-panel">
           {#if rows.length}
             <p class="columns ui-list-secondary" aria-hidden="true"><span>Name</span><span>{cpuHeading(all) === 'CPU' ? 'CPU' : 'CPU ticks'}</span><span>Memory</span></p>
-            <ul class="ui-list ui-list--grouped ui-list--grouped-media" aria-label="Processes" data-testid="process-list">
+            <ul class="ui-list ui-list--inset-grouped processes" aria-label="Processes" data-testid="process-list">
               {#each rows as row (row.id)}
                 {@const { symbol } = look(row, true)}
                 <li>
-                  <button class="ui-list-row process-row" type="button" aria-current={!app.compact && row.id === app.selected?.id}
+                  <button class="ui-list-row ui-list-row--media process-row" type="button" aria-current={!app.compact && row.id === app.selected?.id}
                     aria-label={label(row)} data-testid="process-row" data-process-id={row.id} onclick={() => selectProcess(row)}>
-                    <IconTile {symbol} />
+                    <ui-icon-tile image={symbol}></ui-icon-tile>
                     <span class="ui-list-content">
                       <span class="ui-list-title">{displayName(row)}</span>
                       <span class="ui-list-footnote ui-list-secondary"><span>{subtitle(row, scope())}</span></span>
                     </span>
-                    <span class="cpu" class:busiest={row.id === busiest}>{cpuValue(row)}</span>
+                    <span class="ui-list-state cpu" data-tone={row.id === busiest ? 'tint' : undefined}>{cpuValue(row)}</span>
                     <span class="ui-list-footnote ui-list-secondary memory">{memory(row.rss_kb)}</span>
                   </button>
                 </li>

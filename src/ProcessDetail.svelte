@@ -1,5 +1,4 @@
 <script>
-  import IconTile from './IconTile.svelte';
   import { app, backToList, confirmEnding, currentProcess, endingReason, processes, scope, selectProcess } from './processes.svelte.js';
   import { command, displayName, executable, family, isScoped, look, owner, subtitle, usage } from './process.js';
 
@@ -24,16 +23,16 @@
   <header class="ui-title-bar">
     <h2 id="inspector-title" class="ui-title-bar-title" tabindex="-1">Process</h2>
   </header>
-  <div class="ui-workspace-scroll detail" data-testid="process-detail">
+  <div class="ui-workspace-scroll ui-detail-stack" data-testid="process-detail">
     {#if !row || !app.reading}
       <ui-content-unavailable-view layout="compact" heading-level="3" image="square.stack.3d.up" text="No Process Selected"
         secondary-text="Pick a process to see its details and end it."></ui-content-unavailable-view>
     {:else}
       {@const { state, tone, badge, symbol } = look(row, !!current)}
-      <header class="process-heading">
-        <IconTile {symbol} />
+      <header class="ui-inspector-header">
+        <ui-icon-tile image={symbol} point-size="22"></ui-icon-tile>
         <div class="ui-list-content">
-          <h3 class="process-name" data-testid="process-name">{displayName(row)}</h3>
+          <h3 class="ui-inspector-header-title" data-testid="process-name">{displayName(row)}</h3>
           <p class="ui-list-footnote ui-list-secondary"><span>{subtitle(row, scope())}</span></p>
         </div>
         <span class="ui-pill" data-tone={tone} data-testid="process-state">
@@ -62,10 +61,10 @@
           </li>
         </ul>
       {/if}
-      <div class="facts" data-testid="process-facts">
+      <div class="ui-detail-stack facts" data-testid="process-facts">
         <section class="ui-section" aria-labelledby="usage-title">
           <h4 id="usage-title" class="ui-section-header">Usage</h4>
-          <dl class="ui-list ui-list--inset-grouped">
+          <dl class="ui-list ui-list--inset-grouped fact-rows">
             {#each usage(row) as [key, value] (key)}
               <div class="ui-list-row ui-list-row--value"><dt class="ui-list-key">{key}</dt><dd class="ui-list-value">{value}</dd></div>
             {/each}
@@ -73,7 +72,7 @@
         </section>
         <section class="ui-section" aria-labelledby="identity-title">
           <h4 id="identity-title" class="ui-section-header">Process Identity</h4>
-          <ul class="ui-list ui-list--inset-grouped">
+          <ul class="ui-list ui-list--inset-grouped fact-rows">
             <li class="ui-list-row ui-list-row--value"><span class="ui-list-key">User</span><span class="ui-list-value">{owner(row, scope())}</span></li>
             <li>
               {#if related.parent}
@@ -98,7 +97,7 @@
         {#if related.children.length}
           <section class="ui-section" aria-labelledby="children-title">
             <h4 id="children-title" class="ui-section-header">Children</h4>
-            <ul class="ui-list ui-list--inset-grouped">
+            <ul class="ui-list ui-list--inset-grouped fact-rows">
               {#each related.children as child (child.id)}
                 <li>
                   <button class="ui-list-row ui-list-row--value" type="button" data-testid="related-process" data-related-id={child.id}
@@ -114,7 +113,7 @@
           <section class="ui-section" aria-labelledby="command-title">
             <h4 id="command-title" class="ui-section-header">Command</h4>
             <div class="ui-list ui-list--inset-grouped">
-              <p class="ui-list-row command"><span class="ui-list-value--mono">{command(row)}</span></p>
+              <p class="ui-list-row command"><span class="ui-list-content ui-list-value--mono">{command(row)}</span></p>
             </div>
           </section>
         {/if}

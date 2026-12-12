@@ -1,46 +1,49 @@
-/* What the approved Processes card has of its own (neocloud-apps/design/2026-12-03-migration-review/10-processes.png).
-   The accent is the window's tint-color (App.svelte); everything else is the kit's. */
+/* What the approved Processes card has of its own (neocloud-apps/design/2026-12-03-migration-review/10-processes.png):
+   placement and the card's hook values. The accent is the window's tint-color (App.svelte); the rest is the kit's. */
 
-/* The card's dividers: about 202 and 565 at 1032 wide, 340 for the list beside the overlay sidebar. */
+/* The card's dividers: about 202 and 565 at 1032 wide, 340 for the list beside the overlay sidebar; the phone's Back 8 in. */
 .ui-workspace {
   --ui-workspace-primary-width: clamp(184px, 19.6vw, 280px);
   --ui-workspace-list-width: clamp(280px, 35vw, 362px);
   --ui-workspace-medium-list-width: 340px;
+  --ui-workspace-detail-back-inset: 8px;
 }
 
-/* Sidebar: sections 12 in from the pane, the scope and refresh interval at the foot */
-.ui-workspace-primary .ui-title-bar .ui-list-icon-tile { --ui-icon-tile-size: 34px; }
-.sections { padding: 4px 12px 12px; }
+/* Sidebar: the 34 pt app tile beside its title; on the iPad the title centred 39 down and the rows from 79.5, their
+   44 pt washes 55 apart; the scope and refresh interval stacked at the foot */
+#sidebar .ui-title-bar { --ui-icon-tile-size: 34px; }
+#sidebar .ui-sidebar-content { --ui-list-spaced-gap: 11px; }
+@media (width >= 700px) { #sidebar .ui-title-bar { --ui-title-bar-height: 75.5px; --ui-title-bar-padding-top: 2.5px; } }
 .sidebar-foot { display: grid; justify-items: start; padding: 8px 16px 12px; }
 
-/* List: search, the count with Sort and Refresh, the column heads and rows, all 16 in */
-.search { display: flex; margin: 0 16px 4px; }
-.reading-bar { display: flex; align-items: center; gap: 8px; padding: 4px 16px 8px; }
+/* List: the search field 7.5 under the title, then the count with Sort and Refresh on one line */
+#inventory { --ui-list-header-padding: 7.5px 16px 8px; --ui-list-header-gap: 10px; }
+@media (width >= 700px) { #inventory { --ui-list-header-padding: 7.5px 16px 12px; } }
+.reading-bar { display: flex; align-items: center; gap: 8px; }
 .reading-bar p { flex: 1; margin: 0; }
-.readings { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 0 16px 24px; }
-/* Name, then CPU and Memory in trailing columns: the heads over the rows */
-.columns, .process-row { display: grid; grid-template-columns: 29px minmax(0, 1fr) 52px 56px; column-gap: 10px; }
-.columns { margin: 0; padding: 0 12px; font-size: 13px; }
+/* Name, then CPU and Memory in trailing columns: the heads over the rows, centred on the row */
+.columns, .process-row { display: grid; grid-template-columns: 29px minmax(0, 1fr) 52px 56px; column-gap: 10px; align-items: center; }
+.columns { margin: 0; padding: 0 12px 9.5px; font: var(--fleet-font-footnote); }
 .columns span:first-child { grid-column: 1 / 3; }
 .columns span:not(:first-child), .cpu, .memory { justify-self: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.process-row .ui-list-title { font-weight: 600; }
-/* Beside the inspector the card sets row names smaller (15 against the phone's 17) */
-@media (width >= 700px) { .process-row .ui-list-title { font: var(--fleet-font-subheadline-bold); } }
-.cpu { font-weight: 600; }
-/* The busiest process's CPU in the accent */
-.cpu.busiest { color: var(--ui-tint); }
+/* The rows' island: 58 pt rows on the iPhone and 59.5 on the iPad, separators from the names */
+.processes { --ui-list-inset-grouped-row-padding: 9px 12px; --ui-list-separator-inset: 51px; }
+@media (width >= 700px) { .processes { --ui-list-inset-grouped-row-min-height: 59.5px; } }
+/* The CPU reading in Headline; the busiest process's in the accent (data-tone="tint") */
+.cpu { font: var(--fleet-font-headline); }
 
-/* Detail: the tile, name and owner with the state pill at the top right; groups 16 apart */
-.ui-workspace-detail-back { margin-inline-start: 8px; }
-.detail, .facts { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
-.detail { padding: 4px 16px 24px; }
-.process-heading { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-.process-heading .ui-list-icon-tile { --ui-icon-tile-size: 48px; }
-.process-name { font: var(--fleet-font-title3); overflow-wrap: anywhere; }
-.command { margin: 0; overflow-wrap: anywhere; }
+/* Inspector: its large title 4 pt under the list's, the header 12.5 under it with the 54 pt tile, Headline section
+   headings and the readings' 46.5 pt rows */
+#inspector {
+  --ui-title-bar-large-title-offset: 18px; --ui-detail-stack-padding: 12.5px 16px 24px;
+  --ui-inspector-tile-size: 54px; --ui-inspector-tile-radius: 14px;
+  --ui-section-header-font-size: 17px; --ui-section-header-line-height: 22px;
+}
+.facts { --ui-detail-stack-padding: 0; }
+.fact-rows { --ui-list-inset-grouped-row-padding: 13.25px 16px; }
+.command { overflow-wrap: anywhere; }
 
-/* This Machine: two usage tiles a row above the sections */
-.machine { display: grid; gap: 16px; }
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tile { flex-direction: column; align-items: stretch; gap: 6px; padding: 12px; }
+/* This Machine: two usage tiles a row above the sections, each a 12 pt inset column 6 apart */
+.machine { --ui-detail-stack-padding: 0; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; --ui-detail-stack-gap: 6px; --ui-detail-stack-padding: 12px; }
 .tile-value { font: var(--fleet-font-title3); overflow-wrap: anywhere; }

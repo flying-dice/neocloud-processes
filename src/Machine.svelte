@@ -5,11 +5,11 @@
   let machine = $derived(app.reading.machine);
 </script>
 
-<div class="machine" data-testid="machine-panel">
+<div class="ui-detail-stack machine" data-testid="machine-panel">
   <div class="tiles">
     {#each machineTiles(machine) as [key, title, symbol, value, fraction, caption] (key)}
       <section class="ui-list ui-list--inset-grouped" aria-label={title} data-testid={'machine-' + key}>
-        <div class="ui-list-row tile">
+        <div class="ui-detail-stack">
           <h3 class="ui-list-footnote ui-list-secondary">
             <ui-image-view image={symbol} point-size="13" symbol-weight="semibold" tint-color="var(--ui-tint)" aria-hidden="true"></ui-image-view>
             <span>{title}</span>
