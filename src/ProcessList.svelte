@@ -59,9 +59,9 @@
           {app.section === 'processes' ? caption : intervalLabel()}{#if app.failure}{' · Showing the last reading'}{/if}
         </p>
         {#if app.section === 'processes'}
-          <ui-button configuration="bordered" corner-style="capsule" button-size="medium" image-padding="6" title={sorts.find(([key]) => key === app.sort)[1]}
+          <ui-button configuration="bordered" corner-style="capsule" button-size="small" image-padding="6" title={sorts.find(([key]) => key === app.sort)[1]}
             image="line.3.horizontal.decrease" symbol-point-size="15" base-foreground-color="var(--ui-tint)"
-            base-background-color="var(--ui-toolbar-glass-fill)" content-insets="11,16" shows-menu-as-primary-action
+            base-background-color="var(--ui-toolbar-glass-fill)" content-insets="9,12" shows-menu-as-primary-action
             menu={sortMenu(app.sort)} accessibility-label={'Sort by ' + sorts.find(([key]) => key === app.sort)[1]}
             data-testid="process-sort"></ui-button>
         {/if}
@@ -81,7 +81,7 @@
       {#if app.section === 'processes'}
         <div data-testid="process-panel">
           {#if rows.length}
-            <p class="columns ui-list-secondary" aria-hidden="true"><span>Name</span><span>{cpuHeading(all) === 'CPU' ? 'CPU' : 'CPU ticks'}</span><span>Memory</span></p>
+            <p class="ui-section-header ui-list-secondary columns" aria-hidden="true"><span>Name</span><span>{cpuHeading(all) === 'CPU' ? 'CPU' : 'CPU ticks'}</span><span>Memory</span></p>
             <ul class="ui-list ui-list--inset-grouped processes" aria-label="Processes" data-testid="process-list">
               {#each rows as row (row.id)}
                 {@const { symbol } = look(row, true)}

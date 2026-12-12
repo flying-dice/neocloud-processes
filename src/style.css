@@ -1,10 +1,11 @@
 /* What the approved Processes card has of its own (neocloud-apps/design/2026-12-03-migration-review/10-processes.png):
    placement and the card's hook values. The accent is the window's tint-color (App.svelte); the rest is the kit's. */
 
-/* The card's dividers: about 202 and 565 at 1032 wide, 340 for the list beside the overlay sidebar; the phone's Back 8 in. */
+/* The card's dividers: 202 and 565 at 1032 wide, scaling with the window (product owner, 13 December); 340 for the list
+   beside the overlay sidebar; the phone's Back 8 in. */
 .ui-workspace {
-  --ui-workspace-primary-width: clamp(184px, 19.6vw, 280px);
-  --ui-workspace-list-width: clamp(280px, 35vw, 362px);
+  --ui-workspace-primary-width: calc(100vw * 202 / 1032);
+  --ui-workspace-list-width: calc(100vw * 363 / 1032);
   --ui-workspace-medium-list-width: 340px;
   --ui-workspace-detail-back-inset: 8px;
 }
@@ -21,9 +22,13 @@
 @media (width >= 700px) { #inventory { --ui-list-header-padding: 7.5px 16px 12px; } }
 .reading-bar { display: flex; align-items: center; gap: 8px; }
 .reading-bar p { flex: 1; margin: 0; }
-/* Name, then CPU and Memory in trailing columns: the heads over the rows, centred on the row */
+/* Name, then CPU and Memory in trailing columns: the heads over the rows, centred on the row, a Kit section heading in
+   the card's semibold footnote type 12 in */
 .columns, .process-row { display: grid; grid-template-columns: 29px minmax(0, 1fr) 52px 56px; column-gap: 10px; align-items: center; }
-.columns { margin: 0; padding: 0 12px 9.5px; font: var(--fleet-font-footnote); }
+.columns {
+  padding-block-end: 9.5px;
+  --ui-section-header-inset: 12px; --ui-section-header-font-size: 13px; --ui-section-header-line-height: 18px;
+}
 .columns span:first-child { grid-column: 1 / 3; }
 .columns span:not(:first-child), .cpu, .memory { justify-self: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* The rows' island: 58 pt rows on the iPhone and 59.5 on the iPad, separators from the names */
@@ -32,13 +37,15 @@
 /* The CPU reading in Headline; the busiest process's in the accent (data-tone="tint") */
 .cpu { font: var(--fleet-font-headline); }
 
-/* Inspector: its large title 4 pt under the list's, the header 12.5 under it with the 54 pt tile, Headline section
-   headings and the readings' 46.5 pt rows */
+/* Inspector: its large title 4 pt under the list's, the header 12.5 under it (the Kit's 22 pt sides) with the 54 pt
+   tile, Headline section headings and the readings' 46.5 pt rows */
 #inspector {
-  --ui-title-bar-large-title-offset: 18px; --ui-detail-stack-padding: 12.5px 16px 24px;
+  --ui-title-bar-large-title-offset: 18px; --ui-detail-stack-padding-top: 12.5px;
   --ui-inspector-tile-size: 54px; --ui-inspector-tile-radius: 14px;
   --ui-section-header-font-size: 17px; --ui-section-header-line-height: 22px;
 }
+/* Terminate and Force Terminate: the card's capsules with body-size labels */
+#inspector .ui-action-bar { --ui-action-button-font-size: 17px; --ui-action-button-line-height: 22px; --ui-action-button-padding: 12px; }
 .facts { --ui-detail-stack-padding: 0; }
 .fact-rows { --ui-list-inset-grouped-row-padding: 13.25px 16px; }
 .command { overflow-wrap: anywhere; }
